@@ -3,7 +3,7 @@
  * (business details, star ratings, prices, breadcrumbs, a site search box).
  */
 import { CATEGORY_PLURAL, fromPrice, PRICE_UNIT_LABEL, PRODUCT_KIND_PLURAL } from "./catalog";
-import { SITE_NAME, SITE_URL } from "./config";
+import { CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "./config";
 import { CATEGORY_LABEL } from "./links";
 import { absoluteUrl, SITE_DESCRIPTION } from "./seo";
 import type { Business, Category, Product } from "./types";
@@ -22,7 +22,17 @@ export function siteJsonLd() {
       url: SITE_URL,
       logo: absoluteUrl("/logo.png"),
       description: SITE_DESCRIPTION,
+      email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE,
       areaServed: { "@type": "Country", name: "Kenya" },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        telephone: CONTACT_PHONE,
+        email: CONTACT_EMAIL,
+        areaServed: "KE",
+        availableLanguage: ["English", "Swahili"],
+      },
     },
     {
       "@context": "https://schema.org",

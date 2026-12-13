@@ -9,3 +9,7 @@ export const DEFAULT_CENTER = { lat: -1.286389, lng: 36.817223 };
 
 /** Public address of the live site, used for canonical URLs, the sitemap and share images. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.cleaningapp.co.ke").replace(/\/+$/, "");
+
+/** Company contact details shown in the footer and given to search engines. */
+export const CONTACT_PHONE = "+254714292607";
+export const CONTACT_EMAIL = "info@cleaningapp.co.ke";

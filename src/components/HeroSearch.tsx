@@ -73,7 +73,7 @@ export function HeroSearch() {
         }}
       >
         {mapsEnabled ? (
-          <PlaceSearchInput onSelect={setPlace} placeholder="Where are you? e.g. Kilimani, Nairobi" />
+          <PlaceSearchInput bare onSelect={setPlace} placeholder="Where are you? e.g. Kilimani, Nairobi" />
         ) : (
           <label className="flex items-center gap-2 px-3">
             <SearchIcon className="text-slate-400" />

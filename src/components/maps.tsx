@@ -54,14 +54,17 @@ export function PlaceSearchInput({
   onSelect,
   placeholder = "Search an area, estate or street",
   className = "",
+  bare = false,
 }: {
   onSelect: (place: PlaceResult) => void;
   placeholder?: string;
   className?: string;
+  /** Skip the outline, for when the box already sits inside a framed search bar. */
+  bare?: boolean;
 }) {
   const enabled = useMapsEnabled();
   if (!enabled) return null;
-  return <PlaceSearchInner onSelect={onSelect} placeholder={placeholder} className={className} />;
+  return <PlaceSearchInner onSelect={onSelect} placeholder={placeholder} className={`${bare ? "" : "place-search "}${className}`} />;
 }
 
 function PlaceSearchInner({
