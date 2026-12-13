@@ -31,7 +31,7 @@ export function Footer() {
           <p className="text-sm font-medium text-sun-400">For businesses</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/register" className="hover:text-white">
+              <Link href="/register?as=vendor" className="hover:text-white">
                 List your business free
               </Link>
             </li>

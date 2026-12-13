@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PasswordInput } from "@/components/PasswordInput";
 import { ErrorBox, Field, Input } from "@/components/ui";
-import { useAuth } from "@/lib/auth";
+import { homeFor, useAuth } from "@/lib/auth";
 import { useNotifications } from "@/lib/notifications";
 
 export default function LoginPage() {
@@ -18,7 +18,7 @@ export default function LoginPage() {
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight text-navy-900">Welcome back</h1>
-      <p className="mt-2 text-slate-600">Log in to manage your listings and see your customer contacts.</p>
+      <p className="mt-2 text-slate-600">Log in to your account.</p>
 
       <form
         className="mt-8 space-y-5"
@@ -30,7 +30,7 @@ export default function LoginPage() {
           try {
             const user = await login(String(form.get("email")), String(form.get("password")));
             toast({ title: `Welcome back, ${user.name.split(" ")[0]}!`, tone: "success" });
-            router.push(user.role === "ADMIN" ? "/admin" : "/owner");
+            router.push(homeFor(user.role));
           } catch (err) {
             setError((err as Error).message);
             setBusy(false);
@@ -38,7 +38,7 @@ export default function LoginPage() {
         }}
       >
         <Field label="Email address">
-          <Input name="email" type="email" autoComplete="email" placeholder="you@business.co.ke" required autoFocus />
+          <Input name="email" type="email" autoComplete="email" placeholder="you@example.co.ke" required autoFocus />
         </Field>
         <Field label="Password">
           <PasswordInput name="password" autoComplete="current-password" placeholder="Your password" required />
@@ -57,7 +57,7 @@ export default function LoginPage() {
       <p className="mt-8 text-center text-sm text-slate-600">
         New here?{" "}
         <Link href="/register" className="font-medium text-navy-700 hover:underline">
-          List your business for free
+          Create an account
         </Link>
       </p>
     </>

@@ -32,13 +32,41 @@ export interface OwnerBusiness extends Business {
   owner?: { name?: string; email?: string; phone?: string } | null;
 }
 
+export type Role = "CUSTOMER" | "VENDOR" | "ADMIN";
+export type VendorType =
+  | "CLEANING_COMPANY"
+  | "LAUNDROMAT"
+  | "STEWARD"
+  | "MACHINE_OWNER"
+  | "DETERGENT_SUPPLIER"
+  | "REPAIR_TECHNICIAN";
+
+export interface UserLocation {
+  address?: string;
+  city: string;
+  lat?: number;
+  lng?: number;
+}
+
 export interface User {
   id: string;
   name: string;
   email: string;
   phone?: string;
-  role: "OWNER" | "ADMIN";
+  role: Role;
+  vendorType?: VendorType;
+  location?: UserLocation;
 }
+
+export type RegisterInput = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+} & (
+  | { accountType: "CUSTOMER"; location: UserLocation }
+  | { accountType: "VENDOR"; vendorType: VendorType; location?: UserLocation }
+);
 
 export interface BusinessInput {
   name: string;

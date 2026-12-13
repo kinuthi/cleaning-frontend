@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { SITE_NAME } from "@/lib/config";
 import { useNotifications } from "@/lib/notifications";
 
-type IconName = "dashboard" | "listings" | "owners" | "bell" | "site" | "logout" | "menu";
+type IconName = "dashboard" | "listings" | "owners" | "customers" | "bell" | "site" | "logout" | "menu";
 
 function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   const paths: Record<IconName, ReactNode> = {
@@ -41,6 +41,12 @@ function Icon({ name, className = "" }: { name: IconName; className?: string }) 
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </>
     ),
+    customers: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+      </>
+    ),
     site: (
       <>
         <circle cx="12" cy="12" r="10" />
@@ -60,14 +66,16 @@ function Icon({ name, className = "" }: { name: IconName; className?: string }) 
 const NAV: { href: string; label: string; icon: IconName; badge?: "pending" | "unread" }[] = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/listings", label: "Listings", icon: "listings", badge: "pending" },
-  { href: "/admin/owners", label: "Business owners", icon: "owners" },
+  { href: "/admin/owners", label: "Vendors", icon: "owners" },
+  { href: "/admin/customers", label: "Customers", icon: "customers" },
   { href: "/admin/notifications", label: "Notifications", icon: "bell", badge: "unread" },
 ];
 
 const TITLES: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/listings": "Listings",
-  "/admin/owners": "Business owners",
+  "/admin/owners": "Vendors",
+  "/admin/customers": "Customers",
   "/admin/notifications": "Notifications",
 };
 
@@ -189,7 +197,7 @@ function Shell({ children }: { children: ReactNode }) {
             {pending > 0 && (
               <Link
                 href="/admin/listings?status=PENDING"
-                className="hidden items-center gap-2 rounded-full bg-sun-100 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-sun-300/50 sm:inline-flex"
+                className="hidden items-center gap-2 rounded-full bg-sun-100 px-3 py-1.5 text-xs font-medium text-orange-800 hover:bg-sun-300/50 sm:inline-flex"
               >
                 <span className="size-2 rounded-full bg-sun-500" /> {pending} awaiting review
               </Link>

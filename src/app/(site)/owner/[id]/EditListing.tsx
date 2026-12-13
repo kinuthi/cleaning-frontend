@@ -9,7 +9,7 @@ import type { OwnerBusiness } from "@/lib/types";
 
 export function EditListing({ id }: { id: string }) {
   return (
-    <RequireAuth>
+    <RequireAuth role={["VENDOR", "ADMIN"]}>
       <EditListingInner id={id} />
     </RequireAuth>
   );

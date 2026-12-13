@@ -6,10 +6,11 @@ import { useAuth } from "@/lib/auth";
 import type { User } from "@/lib/types";
 
 /** Client-side gate for dashboard pages. The API enforces the real permissions. */
-export function RequireAuth({ role, children }: { role?: User["role"]; children: ReactNode }) {
+export function RequireAuth({ role, children }: { role?: User["role"] | User["role"][]; children: ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const allowed = !!user && (!role || user.role === role);
+  const roles = role === undefined ? undefined : Array.isArray(role) ? role : [role];
+  const allowed = !!user && (!roles || roles.includes(user.role));
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");

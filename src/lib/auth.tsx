@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "./api";
-import type { User } from "./types";
+import type { RegisterInput, Role, User } from "./types";
 
 const TOKEN_KEY = "mcc_token";
 
@@ -11,7 +11,9 @@ interface AuthState {
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (input: { name: string; email: string; phone?: string; password: string }) => Promise<User>;
+  register: (input: RegisterInput) => Promise<User>;
+  /** Replace the cached user after a profile update. */
+  setUser: (user: User) => void;
   logout: () => void;
 }
 
@@ -67,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         api<{ token: string; user: User }>("/auth/login", { method: "POST", body: { email, password } }).then(handleAuth),
       register: (input) =>
         api<{ token: string; user: User }>("/auth/register", { method: "POST", body: input }).then(handleAuth),
+      setUser,
       logout: () => {
         writeToken(null);
         setToken(null);
@@ -83,4 +86,9 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
+}
+
+/** Where each role lands after logging in or signing up. */
+export function homeFor(role: Role) {
+  return role === "ADMIN" ? "/admin" : role === "VENDOR" ? "/owner" : "/account";
 }

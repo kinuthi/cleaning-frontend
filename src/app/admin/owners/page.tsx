@@ -4,12 +4,23 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { prettyPhone } from "@/lib/links";
+import type { VendorType } from "@/lib/types";
+
+const VENDOR_TYPE_LABEL: Record<VendorType, string> = {
+  CLEANING_COMPANY: "Cleaning company",
+  LAUNDROMAT: "Laundromat",
+  STEWARD: "Cleaning steward",
+  MACHINE_OWNER: "Machine owner",
+  DETERGENT_SUPPLIER: "Detergent supplier",
+  REPAIR_TECHNICIAN: "Repair technician",
+};
 
 interface Owner {
   id: string;
   name: string;
   email: string;
   phone?: string;
+  vendorType?: VendorType;
   createdAt: string;
   listings: { total: number; approved: number; pending: number };
 }
@@ -33,7 +44,7 @@ export default function AdminOwnersPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-slate-600">
-          {data ? `${owners.length} business owner${owners.length === 1 ? "" : "s"}` : "Loading…"}
+          {data ? `${owners.length} vendor${owners.length === 1 ? "" : "s"}` : "Loading…"}
         </p>
         <form
           onSubmit={(e) => {
@@ -53,10 +64,11 @@ export default function AdminOwnersPage() {
       {error && <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</p>}
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-slate-100 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
             <tr>
-              <th className="px-5 py-3 font-medium">Owner</th>
+              <th className="px-5 py-3 font-medium">Vendor</th>
+              <th className="px-5 py-3 font-medium">Type</th>
               <th className="px-5 py-3 font-medium">Phone</th>
               <th className="px-5 py-3 font-medium">Listings</th>
               <th className="px-5 py-3 font-medium">Joined</th>
@@ -65,8 +77,8 @@ export default function AdminOwnersPage() {
           <tbody className="divide-y divide-slate-100">
             {data && owners.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-10 text-center text-slate-500">
-                  No business owners yet.
+                <td colSpan={5} className="px-5 py-10 text-center text-slate-500">
+                  No vendors yet.
                 </td>
               </tr>
             )}
@@ -90,6 +102,7 @@ export default function AdminOwnersPage() {
                     </span>
                   </div>
                 </td>
+                <td className="px-5 py-3 text-slate-700">{o.vendorType ? VENDOR_TYPE_LABEL[o.vendorType] : "—"}</td>
                 <td className="px-5 py-3 text-slate-700">{o.phone ? prettyPhone(o.phone) : "—"}</td>
                 <td className="px-5 py-3">
                   <span className="font-medium text-slate-900">{o.listings.total}</span>

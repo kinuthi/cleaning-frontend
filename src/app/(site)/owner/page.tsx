@@ -11,7 +11,7 @@ import type { OwnerBusiness } from "@/lib/types";
 
 export default function OwnerDashboardPage() {
   return (
-    <RequireAuth>
+    <RequireAuth role={["VENDOR", "ADMIN"]}>
       <OwnerDashboard />
     </RequireAuth>
   );

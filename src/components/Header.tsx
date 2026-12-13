@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
+import { homeFor, useAuth } from "@/lib/auth";
 import { SITE_NAME } from "@/lib/config";
 import { Logo } from "./Logo";
 import { NotificationBell } from "./notifications/NotificationBell";
@@ -16,7 +16,8 @@ const NAV = [
 export function Header() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
-  const dashboard = user?.role === "ADMIN" ? "/admin" : "/owner";
+  const dashboard = user ? homeFor(user.role) : "/";
+  const dashboardLabel = user?.role === "CUSTOMER" ? "My account" : "Dashboard";
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -38,7 +39,7 @@ export function Header() {
             <>
               <NotificationBell viewAllHref={`${dashboard}/notifications`} />
               <Link href={dashboard} className="text-sm font-medium text-navy-900 hover:text-navy-600">
-                Dashboard
+                {dashboardLabel}
               </Link>
               <button
                 onClick={logout}
@@ -52,8 +53,11 @@ export function Header() {
               <Link href="/login" className="px-2 text-sm font-medium text-navy-900 hover:text-navy-600">
                 Login
               </Link>
+              <Link href="/register" className="px-2 text-sm font-medium text-navy-900 hover:text-navy-600">
+                Sign up
+              </Link>
               <Link
-                href="/register"
+                href="/register?as=vendor"
                 className="rounded-lg bg-navy-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-navy-800"
               >
                 List your business
@@ -90,7 +94,7 @@ export function Header() {
             {user ? (
               <>
                 <Link href={dashboard} className="rounded-md px-2 py-2 hover:bg-navy-50">
-                  Dashboard
+                  {dashboardLabel}
                 </Link>
                 <button onClick={logout} className="rounded-md px-2 py-2 text-left hover:bg-navy-50">
                   Log out
@@ -101,7 +105,10 @@ export function Header() {
                 <Link href="/login" className="rounded-md px-2 py-2 hover:bg-navy-50">
                   Login
                 </Link>
-                <Link href="/register" className="mt-1 rounded-lg bg-navy-700 px-3 py-2 text-center font-medium text-white">
+                <Link href="/register" className="rounded-md px-2 py-2 hover:bg-navy-50">
+                  Sign up
+                </Link>
+                <Link href="/register?as=vendor" className="mt-1 rounded-lg bg-navy-700 px-3 py-2 text-center font-medium text-white">
                   List your business
                 </Link>
               </>

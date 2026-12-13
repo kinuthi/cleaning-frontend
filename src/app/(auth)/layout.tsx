@@ -4,9 +4,9 @@ import { PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/icons";
 import { SITE_NAME } from "@/lib/config";
 
 const POINTS = [
-  { icon: <PinIcon />, title: "Found by nearby customers", text: "Show up when people search for cleaners or laundromats in your area." },
-  { icon: <WhatsAppIcon />, title: "Chats straight to your WhatsApp", text: "Customers message or call you directly. No middlemen, no commission." },
-  { icon: <PhoneIcon />, title: "See what's working", text: "Track page views, calls and WhatsApp chats from your dashboard." },
+  { icon: <PinIcon />, title: "Everything cleaning, near you", text: "Cleaning companies, laundromats and cleaning stewards in your area." },
+  { icon: <WhatsAppIcon />, title: "Reviewed vendors", text: "Every vendor is checked by our team before they go live." },
+  { icon: <PhoneIcon />, title: "Grow your cleaning business", text: "Vendors reach customers nearby and track results from their dashboard." },
 ];
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </Link>
         <div>
           <h2 className="max-w-md text-4xl leading-tight font-bold tracking-tight">
-            Grow your cleaning or laundry business with local customers.
+            Your entire cleaning world. One app.
           </h2>
           <ul className="mt-10 space-y-6">
             {POINTS.map((p) => (

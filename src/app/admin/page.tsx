@@ -13,6 +13,7 @@ import type { OwnerBusiness } from "@/lib/types";
 interface Stats {
   listings: { total: number; PENDING: number; APPROVED: number; REJECTED: number; cleaning: number; laundromat: number };
   owners: { total: number; last7Days: number };
+  customers: { total: number; last7Days: number };
   engagement: { views: number; calls: number; whatsapp: number; directions: number };
   listingsPerDay: { date: string; count: number }[];
   pending: OwnerBusiness[];
@@ -66,10 +67,11 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* KPI tiles */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi label="Live listings" value={stats.listings.APPROVED} hint={`${stats.listings.cleaning} cleaning · ${stats.listings.laundromat} laundromats`} accent="bg-emerald-500" />
         <Kpi label="Pending review" value={stats.listings.PENDING} hint={`${stats.listings.REJECTED} rejected`} accent="bg-sun-400" href="/admin/listings?status=PENDING" />
-        <Kpi label="Business owners" value={stats.owners.total} hint={`+${stats.owners.last7Days} in the last 7 days`} accent="bg-navy-600" href="/admin/owners" />
+        <Kpi label="Vendors" value={stats.owners.total} hint={`+${stats.owners.last7Days} in the last 7 days`} accent="bg-navy-600" href="/admin/owners" />
+        <Kpi label="Customers" value={stats.customers.total} hint={`+${stats.customers.last7Days} in the last 7 days`} accent="bg-sun-500" href="/admin/customers" />
         <Kpi label="Customer contacts" value={contacts} hint={`${contactRate}% of ${nf.format(stats.engagement.views)} page views`} accent="bg-whatsapp" />
       </section>
 

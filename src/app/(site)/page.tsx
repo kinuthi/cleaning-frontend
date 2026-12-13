@@ -69,7 +69,7 @@ export default function Home() {
             <p className="mt-2 text-navy-100">List your business for free and get calls and WhatsApp messages from customers nearby.</p>
           </div>
           <Link
-            href="/register"
+            href="/register?as=vendor"
             className="rounded-lg bg-sun-400 px-6 py-3 font-medium text-navy-950 shadow-lg hover:bg-sun-500"
           >
             List your business
