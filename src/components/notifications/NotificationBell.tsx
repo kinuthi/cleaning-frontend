@@ -68,7 +68,7 @@ export function NotificationBell({ viewAllHref, tone = "light" }: { viewAllHref:
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="font-medium text-slate-900">
               Notifications
-              {unreadCount > 0 && <span className="ml-2 rounded-full bg-sun-100 px-2 py-0.5 text-xs text-amber-800">{unreadCount} new</span>}
+              {unreadCount > 0 && <span className="ml-2 rounded-full bg-sun-100 px-2 py-0.5 text-xs text-orange-800">{unreadCount} new</span>}
             </p>
             {unreadCount > 0 && (
               <button onClick={markAllRead} className="text-xs font-medium text-navy-700 hover:underline">

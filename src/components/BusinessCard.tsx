@@ -10,7 +10,7 @@ export function CategoryBadge({ category }: { category: Business["category"] }) 
   return (
     <span
       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-        category === "LAUNDROMAT" ? "bg-navy-100 text-navy-700" : "bg-sun-100 text-amber-800"
+        category === "LAUNDROMAT" ? "bg-navy-100 text-navy-700" : "bg-sun-100 text-orange-800"
       }`}
     >
       {CATEGORY_LABEL[category]}

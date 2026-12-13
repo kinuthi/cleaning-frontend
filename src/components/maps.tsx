@@ -116,10 +116,10 @@ function PlaceSearchInner({
 
 const pinColors = (b: Business, active: boolean) =>
   active
-    ? { background: "#fdbe25", borderColor: "#0f2557", glyphColor: "#0f2557" }
+    ? { background: "#fd7609", borderColor: "#021f6e", glyphColor: "#021f6e" }
     : b.category === "LAUNDROMAT"
-      ? { background: "#3a5fc0", borderColor: "#0f2557", glyphColor: "#ffffff" }
-      : { background: "#0f2557", borderColor: "#0a1a3f", glyphColor: "#fdbe25" };
+      ? { background: "#3563d4", borderColor: "#021f6e", glyphColor: "#ffffff" }
+      : { background: "#021f6e", borderColor: "#011550", glyphColor: "#fd7609" };
 
 /** Map of search results. Fits all markers (and the user's position) into view. */
 export function BusinessesMap({
@@ -228,7 +228,7 @@ export function SingleLocationMap({ point, title, className = "" }: { point: Lat
         style={{ width: "100%", height: "100%" }}
       >
         <AdvancedMarker position={point} title={title}>
-          <Pin background="#0f2557" borderColor="#0a1a3f" glyphColor="#fdbe25" />
+          <Pin background="#021f6e" borderColor="#011550" glyphColor="#fd7609" />
         </AdvancedMarker>
       </Map>
     </div>
@@ -269,7 +269,7 @@ export function LocationPicker({
             draggable
             onDragEnd={(e) => e.latLng && onChange({ lat: e.latLng.lat(), lng: e.latLng.lng() })}
           >
-            <Pin background="#fdbe25" borderColor="#0f2557" glyphColor="#0f2557" scale={1.2} />
+            <Pin background="#fd7609" borderColor="#021f6e" glyphColor="#021f6e" scale={1.2} />
           </AdvancedMarker>
         )}
       </Map>

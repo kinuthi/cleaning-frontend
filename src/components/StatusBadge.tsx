@@ -1,7 +1,7 @@
 import type { ListingStatus } from "@/lib/types";
 
 const STYLES: Record<ListingStatus, string> = {
-  PENDING: "bg-sun-100 text-amber-800",
+  PENDING: "bg-sun-100 text-orange-800",
   APPROVED: "bg-emerald-50 text-emerald-700",
   REJECTED: "bg-red-50 text-red-700",
 };
