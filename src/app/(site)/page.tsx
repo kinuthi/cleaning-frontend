@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BusinessCard } from "@/components/BusinessCard";
@@ -6,10 +7,21 @@ import { PinIcon, SparkleIcon, WhatsAppIcon } from "@/components/icons";
 import { ProductCard } from "@/components/ProductCard";
 import { MARKETPLACE } from "@/lib/catalog";
 import { getLatestBusinesses, getLatestProducts } from "@/lib/server";
+import { SITE_NAME } from "@/lib/config";
+import { JsonLd, pageMetadata, SITE_DESCRIPTION } from "@/lib/seo";
+import { siteJsonLd } from "@/lib/structuredData";
+
+const HOME_TITLE = `${SITE_NAME} – Book cleaners, laundromats & cleaning machines near you in Kenya`;
+
+export const metadata: Metadata = {
+  ...pageMetadata({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: "/" }),
+  title: { absolute: HOME_TITLE },
+};
 
 export default function Home() {
   return (
     <>
+      <JsonLd data={siteJsonLd()} />
       <section className="relative isolate overflow-hidden bg-gradient-to-b from-navy-950 to-navy-800 px-4 pb-56 pt-12 text-white sm:pb-60 sm:pt-16 lg:pb-64 lg:pt-20">
         {/* Background scene; the fades keep the text readable over it. */}
         {/* Phones and tablets: the scene fills only the bottom of the hero so it isn't blown up. */}

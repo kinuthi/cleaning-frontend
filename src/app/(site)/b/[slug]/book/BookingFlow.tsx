@@ -107,8 +107,9 @@ export function BookingFlow({ business }: { business: Business }) {
   const here = `/b/${business.slug}/book${items[0] ? `?s=${items[0].offering.id}` : ""}`;
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="space-y-5">
+    // minmax(0, …) columns stop the scrolling row of dates from stretching the page wider than a phone screen.
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 space-y-5">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <Steps steps={STEPS} current={step} onGo={go} />
         </div>

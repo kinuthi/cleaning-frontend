@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { PaymentStatus } from "./PaymentStatus";
 
-export const metadata = { title: "Payment" };
+export const metadata = { title: "Payment", robots: { index: false, follow: false } };
 
 export default function PaymentStatusPage() {
   return (

@@ -66,3 +66,23 @@ export async function getLatestProducts(limit = 4): Promise<Product[]> {
     return [];
   }
 }
+
+/** Every approved listing and product, for the sitemap. Empty if the API can't be reached. */
+export async function getSitemapEntries(): Promise<{ businesses: Business[]; products: Product[] }> {
+  "use cache";
+  cacheLife("hours");
+  const load = async <T,>(path: string): Promise<T[]> => {
+    try {
+      const res = await fetch(`${API_URL}${path}`);
+      if (!res.ok) return [];
+      return (await res.json()).results ?? [];
+    } catch {
+      return [];
+    }
+  };
+  const [businesses, products] = await Promise.all([
+    load<Business>("/businesses?limit=100"),
+    load<Product>("/products?limit=100"),
+  ]);
+  return { businesses, products };
+}

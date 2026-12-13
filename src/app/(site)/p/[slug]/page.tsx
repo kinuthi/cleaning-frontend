@@ -5,17 +5,22 @@ import { Suspense, type ReactNode } from "react";
 import { PinIcon } from "@/components/icons";
 import { fromPrice, ksh, PRODUCT_KIND_LABEL, PRODUCT_KIND_PLURAL, priceLine } from "@/lib/catalog";
 import { getProduct } from "@/lib/server";
+import { JsonLd, NO_INDEX, pageMetadata } from "@/lib/seo";
+import { productJsonLd } from "@/lib/structuredData";
 import { OrderPanel } from "./OrderPanel";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
-  if (!p) return { title: "Product not found" };
-  return {
-    title: `${p.name} – ${PRODUCT_KIND_LABEL[p.kind]}${p.city ? ` in ${p.city}` : ""}`,
-    description: p.description || `${p.name}: ${priceLine(p)}`,
-    openGraph: p.photos[0] ? { images: [p.photos[0]] } : undefined,
-  };
+  if (!p) return { title: "Product not found", robots: NO_INDEX };
+  const where = p.city ? ` in ${p.city}` : "";
+  const by = p.vendor ? ` Sold by ${p.vendor.name}${where}.` : "";
+  return pageMetadata({
+    title: `${p.name} – ${PRODUCT_KIND_LABEL[p.kind]}${where}`,
+    description: `${priceLine(p)}.${by} ${p.description || ""}`.trim(),
+    path: `/p/${p.slug}`,
+    images: p.photos,
+  });
 }
 
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -42,6 +47,7 @@ async function ProductDetails({ params }: { params: Promise<{ slug: string }> })
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <JsonLd data={productJsonLd(p)} />
       <nav className="flex items-center gap-1.5 text-sm text-slate-500" aria-label="Breadcrumb">
         <Link href="/shop" className="hover:text-navy-700">
           Shop

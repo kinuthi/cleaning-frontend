@@ -12,6 +12,8 @@ import { CATEGORY_PLURAL, ksh, PRICE_UNIT_LABEL } from "@/lib/catalog";
 import { ListingReviews, Stars } from "@/components/commerce/Reviews";
 import { BookCard } from "./BookCard";
 import { getBusiness, getNearbyBusinesses } from "@/lib/server";
+import { JsonLd, NO_INDEX, pageMetadata } from "@/lib/seo";
+import { businessJsonLd } from "@/lib/structuredData";
 
 const GOOD_TO_KNOW: Record<Business["category"], string> = {
   CLEANING: "Ask whether they bring their own equipment and cleaning products.",
@@ -24,12 +26,18 @@ import type { Business } from "@/lib/types";
 export async function generateMetadata({ params }: PageProps<"/b/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const b = await getBusiness(slug);
-  if (!b) return { title: "Business not found" };
-  return {
-    title: `${b.name} – ${CATEGORY_LABEL[b.category]}${b.city ? ` in ${b.city}` : ""}`,
-    description: b.description || `${b.name}: ${b.services.join(", ")}. ${b.address}`,
-    openGraph: b.photos[0] ? { images: [b.photos[0]] } : undefined,
-  };
+  if (!b) return { title: "Business not found", robots: NO_INDEX };
+  const where = b.city ? ` in ${b.city}` : "";
+  const services = (b.offerings?.filter((o) => o.active).map((o) => o.name) ?? b.services).slice(0, 4);
+  const rating = b.rating && b.rating.count > 0 ? ` Rated ${b.rating.overall.toFixed(1)}/5 from ${b.rating.count} review${b.rating.count === 1 ? "" : "s"}.` : "";
+  const price = b.fromPrice ? ` Prices from ${ksh(b.fromPrice)}.` : "";
+  const intro = b.description || `${b.name} is a ${CATEGORY_LABEL[b.category].toLowerCase()}${where}.`;
+  return pageMetadata({
+    title: `${b.name} – ${CATEGORY_LABEL[b.category]}${where}`,
+    description: `${intro}${services.length ? ` Services: ${services.join(", ")}.` : ""}${price}${rating} ${b.address}`,
+    path: `/b/${b.slug}`,
+    images: b.photos,
+  });
 }
 
 export default function BusinessPage({ params }: PageProps<"/b/[slug]">) {
@@ -45,9 +53,9 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
   const b = await getBusiness(slug);
   if (!b) notFound();
 
-
   return (
     <div className="pb-24 lg:pb-0">
+      <JsonLd data={businessJsonLd(b)} />
       {/* ---------- Hero ---------- */}
       <section className="hero-gradient px-4 pb-10 pt-6 text-white">
         <div className="mx-auto max-w-6xl">

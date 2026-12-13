@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { FakeCheckout } from "./FakeCheckout";
 
-export const metadata = { title: "Test card payment" };
+export const metadata = { title: "Test card payment", robots: { index: false, follow: false } };
 
 export default function FakePayPage() {
   return (
