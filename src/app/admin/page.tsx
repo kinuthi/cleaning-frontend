@@ -8,12 +8,19 @@ import { CategoryBadge } from "@/components/BusinessCard";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { timeAgo } from "@/lib/notifications";
-import type { OwnerBusiness } from "@/lib/types";
+import { ksh } from "@/lib/catalog";
+import type { BookingStatus, OrderStatus, OwnerBusiness } from "@/lib/types";
 
 interface Stats {
-  listings: { total: number; PENDING: number; APPROVED: number; REJECTED: number; cleaning: number; laundromat: number };
+  listings: { total: number; PENDING: number; APPROVED: number; REJECTED: number; cleaning: number; laundromat: number; steward: number; repair: number };
   owners: { total: number; last7Days: number };
   customers: { total: number; last7Days: number };
+  products: { PENDING: number; APPROVED: number; REJECTED: number };
+  orders: Record<OrderStatus, number>;
+  bookings: Record<BookingStatus, number>;
+  kycPending: number;
+  refundsManual: number;
+  money: { collected: number; payments: number; commission: number; escrow: number; refunded: number; paidOut: number };
   engagement: { views: number; calls: number; whatsapp: number; directions: number };
   listingsPerDay: { date: string; count: number }[];
   pending: OwnerBusiness[];
@@ -54,7 +61,11 @@ export default function AdminDashboardPage() {
         <p className="mt-2 max-w-xl text-navy-100">
           {stats.listings.PENDING > 0
             ? `${stats.listings.PENDING} listing${stats.listings.PENDING === 1 ? " is" : "s are"} waiting for your review.`
-            : "No listings are waiting for review. You're all caught up."}
+            : stats.products.PENDING > 0
+              ? "No service listings are waiting for review."
+              : "No listings are waiting for review. You're all caught up."}
+          {stats.products.PENDING > 0 &&
+            ` ${stats.products.PENDING} product${stats.products.PENDING === 1 ? " is" : "s are"} waiting too.`}
         </p>
         {stats.listings.PENDING > 0 && (
           <Link
@@ -66,8 +77,37 @@ export default function AdminDashboardPage() {
         )}
       </section>
 
+      {/* Money */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Money collected" value={ksh(stats.money.collected)} hint={`${stats.money.payments} payments`} accent="bg-emerald-500" href="/admin/payments" />
+        <Kpi label="Commission earned" value={ksh(stats.money.commission)} hint="After refunds" accent="bg-sun-400" href="/admin/reports" />
+        <Kpi label="Held in escrow" value={ksh(stats.money.escrow)} hint="Paid, waiting for the job to finish" accent="bg-navy-600" />
+        <Kpi
+          label="Needs attention"
+          value={stats.kycPending + (stats.bookings.DISPUTED ?? 0) + (stats.orders.DISPUTED ?? 0) + stats.refundsManual}
+          hint={`${stats.kycPending} verifications · ${(stats.bookings.DISPUTED ?? 0) + (stats.orders.DISPUTED ?? 0)} disputes · ${stats.refundsManual} refunds to send`}
+          accent="bg-red-500"
+          href={stats.kycPending ? "/admin/kyc" : (stats.bookings.DISPUTED ?? 0) ? "/admin/bookings?status=DISPUTED" : (stats.orders.DISPUTED ?? 0) ? "/admin/orders?status=DISPUTED" : "/admin/payments"}
+        />
+      </section>
+
       {/* KPI tiles */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <Kpi
+          label="Upcoming bookings"
+          value={(stats.bookings.PAID ?? 0) + (stats.bookings.ACCEPTED ?? 0) + (stats.bookings.IN_PROGRESS ?? 0)}
+          hint={`${(stats.bookings.CONFIRMED ?? 0) + (stats.bookings.REVIEWED ?? 0)} completed`}
+          accent="bg-navy-600"
+          href="/admin/bookings"
+        />
+        <Kpi label="Live products" value={stats.products.APPROVED} hint={`${stats.products.PENDING} awaiting review`} accent="bg-sun-400" href="/admin/products?status=PENDING" />
+        <Kpi
+          label="Open orders"
+          value={(stats.orders.PENDING ?? 0) + (stats.orders.ACCEPTED ?? 0) + (stats.orders.DISPATCHED ?? 0) + (stats.orders.DELIVERED ?? 0)}
+          hint={`${stats.orders.COMPLETED} completed`}
+          accent="bg-navy-600"
+          href="/admin/orders"
+        />
         <Kpi label="Live listings" value={stats.listings.APPROVED} hint={`${stats.listings.cleaning} cleaning · ${stats.listings.laundromat} laundromats`} accent="bg-emerald-500" />
         <Kpi label="Pending review" value={stats.listings.PENDING} hint={`${stats.listings.REJECTED} rejected`} accent="bg-sun-400" href="/admin/listings?status=PENDING" />
         <Kpi label="Vendors" value={stats.owners.total} hint={`+${stats.owners.last7Days} in the last 7 days`} accent="bg-navy-600" href="/admin/owners" />
@@ -150,12 +190,12 @@ export default function AdminDashboardPage() {
   );
 }
 
-function Kpi({ label, value, hint, accent, href }: { label: string; value: number; hint: string; accent: string; href?: string }) {
+function Kpi({ label, value, hint, accent, href }: { label: string; value: number | string; hint: string; accent: string; href?: string }) {
   const body = (
     <>
       <span className={`absolute inset-y-0 left-0 w-1 ${accent}`} />
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{nf.format(value)}</p>
+      <p className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{typeof value === "number" ? nf.format(value) : value}</p>
       <p className="mt-1 text-xs text-slate-500">{hint}</p>
     </>
   );

@@ -7,12 +7,15 @@ import { LocateIcon, SearchIcon } from "@/components/icons";
 import { BusinessesMap, PlaceSearchInput, useMapsEnabled } from "@/components/maps";
 import { api } from "@/lib/api";
 import { getCurrentPosition } from "@/lib/geo";
-import type { Business } from "@/lib/types";
+import { CATEGORY_PLURAL } from "@/lib/catalog";
+import type { Business, Category } from "@/lib/types";
 
 const CATEGORIES = [
   ["", "All"],
   ["CLEANING", "Cleaning"],
   ["LAUNDROMAT", "Laundromats"],
+  ["STEWARD", "Stewards"],
+  ["REPAIR", "Repairs"],
 ] as const;
 const RADII = [5, 10, 25, 50, 100];
 
@@ -30,6 +33,10 @@ export function SearchView() {
   const q = params.get("q") ?? "";
   const radius = params.get("radius") ?? "25";
   const near = params.get("near");
+  const maxPrice = params.get("maxPrice") ?? "";
+  const minRating = params.get("minRating") ?? "";
+  const bookable = params.get("bookable") ?? "";
+  const sort = params.get("sort") ?? "";
   const userLocation = lat && lng ? { lat: Number(lat), lng: Number(lng) } : null;
 
   const queryKey = params.toString();
@@ -49,6 +56,10 @@ export function SearchView() {
     }
     if (category) p.set("category", category);
     if (q) p.set("q", q);
+    if (maxPrice) p.set("maxPrice", maxPrice);
+    if (minRating) p.set("minRating", minRating);
+    if (bookable) p.set("bookable", bookable);
+    if (sort) p.set("sort", sort);
     let cancelled = false;
     api<{ results: Business[] }>(`/businesses?${p.toString()}`)
       .then(({ results }) => !cancelled && setResult({ key: queryKey, businesses: results, error: "" }))
@@ -59,7 +70,7 @@ export function SearchView() {
     return () => {
       cancelled = true;
     };
-  }, [queryKey, lat, lng, radius, category, q]);
+  }, [queryKey, lat, lng, radius, category, q, maxPrice, minRating, bookable, sort]);
 
   const loading = result?.key !== queryKey;
   const businesses = result?.businesses ?? []; // keep previous results visible while loading
@@ -86,7 +97,7 @@ export function SearchView() {
     }
   };
 
-  const heading = `${category === "LAUNDROMAT" ? "Laundromats" : category === "CLEANING" ? "Cleaning companies" : "Cleaners & laundromats"}${
+  const heading = `${category in CATEGORY_PLURAL ? CATEGORY_PLURAL[category as Category] : "Cleaning services"}${
     near ? ` near ${near}` : ""
   }`;
 
@@ -139,6 +150,29 @@ export function SearchView() {
                 {label}
               </button>
             ))}
+            <label className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-2 text-sm text-slate-700">
+              <input type="checkbox" checked={bookable === "true"} onChange={(e) => update({ bookable: e.target.checked ? "true" : null })} />
+              Book online
+            </label>
+            <select value={maxPrice} onChange={(e) => update({ maxPrice: e.target.value || null })} className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm" aria-label="Price">
+              <option value="">Any price</option>
+              {[500, 1000, 2500, 5000, 10000].map((p) => (
+                <option key={p} value={p}>
+                  Services under KSh {p.toLocaleString("en-KE")}
+                </option>
+              ))}
+            </select>
+            <select value={minRating} onChange={(e) => update({ minRating: e.target.value || null })} className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm" aria-label="Rating">
+              <option value="">Any rating</option>
+              <option value="4.5">4.5★ and up</option>
+              <option value="4">4★ and up</option>
+              <option value="3">3★ and up</option>
+            </select>
+            <select value={sort} onChange={(e) => update({ sort: e.target.value || null })} className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm" aria-label="Sort">
+              <option value="">{userLocation ? "Nearest first" : "Recommended"}</option>
+              <option value="rating">Top rated</option>
+              <option value="price">Lowest price</option>
+            </select>
             {userLocation && (
               <select
                 value={radius}

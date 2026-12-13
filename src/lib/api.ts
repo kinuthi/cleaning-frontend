@@ -29,6 +29,19 @@ export async function api<T>(path: string, { token, body, headers, ...init }: Op
   return data as T;
 }
 
+/** Uploads one file (raw body). Public files (photos) get a permanent URL; private ones (KYC) a key. */
+export async function uploadFile(file: File, visibility: "public" | "private", token: string | null) {
+  if (file.size > 5 * 1024 * 1024) throw new ApiError(413, "Files must be 5 MB or smaller");
+  const res = await fetch(`${API_URL}/uploads?visibility=${visibility}`, {
+    method: "POST",
+    headers: { "Content-Type": file.type || "application/octet-stream", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: file,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data.error || res.statusText);
+  return data as { key: string; url: string; mime?: string };
+}
+
 /** Fire-and-forget analytics ping (view / call / whatsapp / directions). */
 export function trackEvent(businessId: string, type: "view" | "call" | "whatsapp" | "directions") {
   const url = `${API_URL}/businesses/${businessId}/events`;

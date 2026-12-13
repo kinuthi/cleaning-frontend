@@ -7,16 +7,13 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { ErrorBox, Field, Input } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { MARKETPLACE } from "@/lib/catalog";
 import { prettyPhone } from "@/lib/links";
 import { useNotifications } from "@/lib/notifications";
 import type { User, UserLocation } from "@/lib/types";
 
-/** PRD §5 customer dashboard. Bookings, orders and reviews arrive with steps 1.5–1.8. */
-const SHORTCUTS = [
-  { href: "/search?category=CLEANING", title: "Cleaning companies", text: "Homes, offices, carpets, fumigation" },
-  { href: "/search?category=LAUNDROMAT", title: "Laundromats", text: "Wash & fold, dry cleaning, ironing" },
-];
-const COMING_SOON = ["Cleaning stewards", "Machine rentals", "Buy machines", "Detergents", "Machine repairs"];
+/** PRD §5 customer dashboard. */
+const SHORTCUTS = MARKETPLACE;
 
 export default function AccountPage() {
   return (
@@ -52,20 +49,26 @@ function Account() {
                 </Link>
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {COMING_SOON.map((c) => (
-                <span key={c} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">
-                  {c} · soon
-                </span>
-              ))}
-            </div>
           </section>
 
-          <section className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
-            <h2 className="font-medium text-navy-900">Bookings and orders</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Booking and paying in the app is coming soon. Your bookings, orders and payment history will show here.
-            </p>
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div>
+              <h2 className="font-medium text-navy-900">Your bookings</h2>
+              <p className="mt-1 text-sm text-slate-600">Pay, track, message the cleaner, confirm the job and leave a review.</p>
+            </div>
+            <Link href="/account/bookings" className="rounded-lg bg-navy-700 px-4 py-2 text-sm font-medium text-white hover:bg-navy-800">
+              View my bookings
+            </Link>
+          </section>
+
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div>
+              <h2 className="font-medium text-navy-900">Your orders</h2>
+              <p className="mt-1 text-sm text-slate-600">Track machine rentals, purchases and supplies from order to delivery.</p>
+            </div>
+            <Link href="/account/orders" className="rounded-lg bg-navy-700 px-4 py-2 text-sm font-medium text-white hover:bg-navy-800">
+              View my orders
+            </Link>
           </section>
         </div>
 

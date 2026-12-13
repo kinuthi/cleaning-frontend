@@ -119,7 +119,11 @@ const pinColors = (b: Business, active: boolean) =>
     ? { background: "#fd7609", borderColor: "#021f6e", glyphColor: "#021f6e" }
     : b.category === "LAUNDROMAT"
       ? { background: "#3563d4", borderColor: "#021f6e", glyphColor: "#ffffff" }
-      : { background: "#021f6e", borderColor: "#011550", glyphColor: "#fd7609" };
+      : b.category === "STEWARD"
+        ? { background: "#059669", borderColor: "#021f6e", glyphColor: "#ffffff" }
+        : b.category === "REPAIR"
+          ? { background: "#475569", borderColor: "#021f6e", glyphColor: "#fd7609" }
+          : { background: "#021f6e", borderColor: "#011550", glyphColor: "#fd7609" };
 
 /** Map of search results. Fits all markers (and the user's position) into view. */
 export function BusinessesMap({

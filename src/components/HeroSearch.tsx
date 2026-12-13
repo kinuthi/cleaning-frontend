@@ -42,19 +42,21 @@ export function HeroSearch() {
 
   return (
     <div className="mx-auto w-full max-w-3xl rounded-2xl bg-white/10 p-3 shadow-2xl ring-1 ring-white/15 backdrop-blur">
-      <div className="mb-3 flex justify-center gap-2">
+      <div className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0">
         {(
           [
             ["", "All"],
             ["CLEANING", "Cleaning companies"],
             ["LAUNDROMAT", "Laundromats"],
+            ["STEWARD", "Stewards"],
+            ["REPAIR", "Repairs"],
           ] as const
         ).map(([value, label]) => (
           <button
             key={value}
             type="button"
             onClick={() => setCategory(value)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ${
               category === value ? "bg-sun-400 text-navy-950" : "text-white/85 ring-1 ring-white/25 hover:bg-white/10"
             }`}
           >
@@ -64,7 +66,7 @@ export function HeroSearch() {
       </div>
 
       <form
-        className="grid gap-2 rounded-xl bg-white p-2 sm:grid-cols-[1fr_auto]"
+        className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl bg-white p-2 sm:grid-cols-[minmax(0,1fr)_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           go(place ? { lat: place.lat, lng: place.lng, label: place.name || place.address } : undefined);

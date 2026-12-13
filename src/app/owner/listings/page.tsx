@@ -3,21 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CategoryBadge } from "@/components/BusinessCard";
-import { RequireAuth } from "@/components/RequireAuth";
 import { StatusBadge } from "@/components/StatusBadge";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { OwnerBusiness } from "@/lib/types";
 
-export default function OwnerDashboardPage() {
-  return (
-    <RequireAuth role={["VENDOR", "ADMIN"]}>
-      <OwnerDashboard />
-    </RequireAuth>
-  );
-}
-
-function OwnerDashboard() {
+export default function OwnerListingsPage() {
   const { token, user } = useAuth();
   const [list, setList] = useState<OwnerBusiness[] | null>(null);
   const [error, setError] = useState("");
@@ -35,14 +26,13 @@ function OwnerDashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10">
+    <div className="mx-auto w-full max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-slate-500">Hi {user?.name}</p>
-          <h1 className="text-3xl font-medium text-navy-900">Your listings</h1>
+          <p className="text-sm text-slate-600">Services customers can find, {user?.name?.split(" ")[0]}. New and edited listings are reviewed before they go live.</p>
         </div>
         <Link href="/owner/new" className="rounded-lg bg-sun-400 px-5 py-2.5 font-medium text-navy-950 hover:bg-sun-500">
-          + Add a business
+          + Add a listing
         </Link>
       </div>
 

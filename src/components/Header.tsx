@@ -1,5 +1,6 @@
 "use client";
 
+import { CartLink } from "./commerce/CartLink";
 import Link from "next/link";
 import { useState } from "react";
 import { homeFor, useAuth } from "@/lib/auth";
@@ -8,9 +9,9 @@ import { Logo } from "./Logo";
 import { NotificationBell } from "./notifications/NotificationBell";
 
 const NAV = [
-  { href: "/search?category=CLEANING", label: "Cleaners" },
-  { href: "/search?category=LAUNDROMAT", label: "Laundromats" },
-  { href: "/#how-it-works", label: "How it works" },
+  { href: "/search", label: "Find services" },
+  { href: "/shop?kind=RENT_MACHINE", label: "Rent machines" },
+  { href: "/shop", label: "Shop" },
 ];
 
 export function Header() {
@@ -38,6 +39,17 @@ export function Header() {
           {user ? (
             <>
               <NotificationBell viewAllHref={`${dashboard}/notifications`} />
+              {user.role === "CUSTOMER" && (
+                <>
+                  <Link href="/account/bookings" className="text-sm font-medium text-navy-900 hover:text-navy-600">
+                    Bookings
+                  </Link>
+                  <Link href="/account/orders" className="text-sm font-medium text-navy-900 hover:text-navy-600">
+                    Orders
+                  </Link>
+                  <CartLink className="text-sm font-medium text-navy-900 hover:text-navy-600" />
+                </>
+              )}
               <Link href={dashboard} className="text-sm font-medium text-navy-900 hover:text-navy-600">
                 {dashboardLabel}
               </Link>
@@ -93,6 +105,17 @@ export function Header() {
             ))}
             {user ? (
               <>
+                {user.role === "CUSTOMER" && (
+                  <>
+                    <Link href="/account/bookings" className="rounded-md px-2 py-2 hover:bg-navy-50">
+                      My bookings
+                    </Link>
+                    <Link href="/account/orders" className="rounded-md px-2 py-2 hover:bg-navy-50">
+                      My orders
+                    </Link>
+                    <CartLink className="rounded-md px-2 py-2 hover:bg-navy-50" />
+                  </>
+                )}
                 <Link href={dashboard} className="rounded-md px-2 py-2 hover:bg-navy-50">
                   {dashboardLabel}
                 </Link>

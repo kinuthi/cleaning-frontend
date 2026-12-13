@@ -12,11 +12,11 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: {
-    default: `${SITE_NAME} – Find cleaners & laundromats near you`,
+    default: `${SITE_NAME} – Cleaning services, machines & supplies near you`,
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Find trusted cleaning companies and laundromats near you. Call them or chat on WhatsApp in one tap.",
+    "Find cleaning companies, laundromats and stewards near you, rent or buy cleaning machines, order detergents and book machine repairs.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

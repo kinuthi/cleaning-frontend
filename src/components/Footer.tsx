@@ -9,7 +9,7 @@ export function Footer() {
         <div>
           <Logo tone="light" />
           <p className="mt-3 max-w-xs text-sm text-navy-200">
-            Find trusted cleaning companies and laundromats near you, then call or WhatsApp them directly.
+            Cleaners, laundromats, stewards, machines, supplies and repairs, all near you.
           </p>
         </div>
         <div>
@@ -25,6 +25,21 @@ export function Footer() {
                 Laundromats
               </Link>
             </li>
+            <li>
+              <Link href="/search?category=STEWARD" className="hover:text-white">
+                Cleaning stewards
+              </Link>
+            </li>
+            <li>
+              <Link href="/shop" className="hover:text-white">
+                Machines &amp; supplies
+              </Link>
+            </li>
+            <li>
+              <Link href="/search?category=REPAIR" className="hover:text-white">
+                Machine repairs
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -37,7 +52,7 @@ export function Footer() {
             </li>
             <li>
               <Link href="/login" className="hover:text-white">
-                Owner login
+                Vendor login
               </Link>
             </li>
           </ul>

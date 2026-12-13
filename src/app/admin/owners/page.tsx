@@ -4,16 +4,9 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { prettyPhone } from "@/lib/links";
+import { VENDOR_TYPE_LABEL } from "@/lib/catalog";
 import type { VendorType } from "@/lib/types";
 
-const VENDOR_TYPE_LABEL: Record<VendorType, string> = {
-  CLEANING_COMPANY: "Cleaning company",
-  LAUNDROMAT: "Laundromat",
-  STEWARD: "Cleaning steward",
-  MACHINE_OWNER: "Machine owner",
-  DETERGENT_SUPPLIER: "Detergent supplier",
-  REPAIR_TECHNICIAN: "Repair technician",
-};
 
 interface Owner {
   id: string;

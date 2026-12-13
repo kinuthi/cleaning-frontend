@@ -8,7 +8,17 @@ import { CheckBadgeIcon, ClockIcon, PhoneIcon, PinIcon, SparkleIcon, WhatsAppIco
 import { LogoMark } from "@/components/Logo";
 import { SingleLocationMap } from "@/components/maps";
 import { CATEGORY_LABEL, directionsLink, prettyPhone } from "@/lib/links";
+import { CATEGORY_PLURAL, ksh, PRICE_UNIT_LABEL } from "@/lib/catalog";
+import { ListingReviews, Stars } from "@/components/commerce/Reviews";
+import { BookCard } from "./BookCard";
 import { getBusiness, getNearbyBusinesses } from "@/lib/server";
+
+const GOOD_TO_KNOW: Record<Business["category"], string> = {
+  CLEANING: "Ask whether they bring their own equipment and cleaning products.",
+  LAUNDROMAT: "Ask about pick-up & delivery and turnaround time for your load.",
+  STEWARD: "Agree on hours, tasks and whether supplies are included before they start.",
+  REPAIR: "Share the machine brand, model and fault so they can bring the right parts.",
+};
 import type { Business } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/b/[slug]">): Promise<Metadata> {
@@ -35,7 +45,6 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
   const b = await getBusiness(slug);
   if (!b) notFound();
 
-  const isLaundromat = b.category === "LAUNDROMAT";
 
   return (
     <div className="pb-24 lg:pb-0">
@@ -48,7 +57,7 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
             </Link>
             <span>/</span>
             <Link href={`/search?category=${b.category}`} className="hover:text-white">
-              {isLaundromat ? "Laundromats" : "Cleaning companies"}
+              {CATEGORY_PLURAL[b.category]}
             </Link>
             {b.city && (
               <>
@@ -75,6 +84,11 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
                     <CheckBadgeIcon width={14} height={14} className="text-sun-400" /> Verified business
                   </span>
                 )}
+                {b.rating && b.rating.count > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium">
+                    <Stars value={b.rating.overall} size={12} /> {b.rating.overall.toFixed(1)} ({b.rating.count})
+                  </span>
+                )}
                 {b.featured && (
                   <span className="rounded-full bg-sun-400 px-2.5 py-0.5 text-xs font-medium text-navy-950">Featured</span>
                 )}
@@ -89,12 +103,17 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
           {/* Quick facts */}
           <dl className="mt-8 grid gap-3 sm:grid-cols-3">
             <Fact icon={<ClockIcon />} label="Opening hours" value={b.hours || "Contact for hours"} />
-            <Fact icon={<PhoneIcon />} label="Phone" value={prettyPhone(b.phone)} />
-            <Fact
-              icon={<WhatsAppIcon />}
-              label="WhatsApp"
-              value={b.whatsapp ? prettyPhone(b.whatsapp) : "Same as phone"}
-            />
+            {b.bookable ? (
+              <>
+                <Fact icon={<SparkleIcon />} label="Prices from" value={b.fromPrice ? ksh(b.fromPrice) : "See services"} />
+                <Fact icon={<CheckBadgeIcon />} label="Jobs completed" value={`${b.completedJobs} through the app`} />
+              </>
+            ) : (
+              <>
+                <Fact icon={<PhoneIcon />} label="Phone" value={b.phone ? prettyPhone(b.phone) : "—"} />
+                <Fact icon={<WhatsAppIcon />} label="WhatsApp" value={b.whatsapp ? prettyPhone(b.whatsapp) : "Same as phone"} />
+              </>
+            )}
           </dl>
         </div>
       </section>
@@ -120,6 +139,56 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
             </p>
           </Card>
 
+          {b.offerings.length > 0 && (
+            <Card title="Services & prices" id="services">
+              <ul className="divide-y divide-slate-100">
+                {b.offerings.map((o) => (
+                  <li key={o.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                    <span>
+                      <span className="block font-medium text-slate-900">{o.name}</span>
+                      {o.description && <span className="block text-sm text-slate-600">{o.description}</span>}
+                      <span className="block text-xs text-slate-500">
+                        {[
+                          o.minQuantity > 1 ? `Minimum ${o.minQuantity} ${PRICE_UNIT_LABEL[o.unit].plural}` : "",
+                          o.durationMinutes && (o.unit === "JOB" || o.unit === "VISIT") ? `About ${Math.round(o.durationMinutes / 6) / 10} h` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <span className="text-right">
+                        <span className="block font-semibold text-navy-900">{ksh(o.price)}</span>
+                        <span className="block text-xs text-slate-500">{PRICE_UNIT_LABEL[o.unit].per}</span>
+                      </span>
+                      {b.bookable && (
+                        <Link
+                          href={`/b/${b.slug}/book?s=${o.id}`}
+                          className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-800 hover:bg-navy-50"
+                        >
+                          Book
+                        </Link>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {b.profile && (b.profile.skills.length > 0 || b.profile.experienceYears) && (
+            <Card title={b.category === "REPAIR" ? "Technician profile" : "About the steward"}>
+              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                {b.profile.experienceYears !== undefined && <ProfileRow label="Experience" value={`${b.profile.experienceYears} year${b.profile.experienceYears === 1 ? "" : "s"}`} />}
+                {b.profile.languages.length > 0 && <ProfileRow label="Languages" value={b.profile.languages.join(", ")} />}
+                <ProfileRow label="Cleaning supplies" value={b.profile.bringsSupplies ? "Brings own supplies" : "Uses the customer's supplies"} />
+                {b.profile.coverageKm > 0 && <ProfileRow label="Travels up to" value={`${b.profile.coverageKm} km`} />}
+                {b.profile.skills.length > 0 && <ProfileRow label="Skills" value={b.profile.skills.join(", ")} />}
+              </dl>
+            </Card>
+          )}
+
+          {b.offerings.length === 0 && (
           <Card title="Services offered">
             {b.services.length > 0 ? (
               <ul className="grid gap-2 sm:grid-cols-2">
@@ -133,6 +202,11 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
             ) : (
               <p className="text-sm text-slate-500">Contact the business to ask what they offer.</p>
             )}
+          </Card>
+          )}
+
+          <Card title="Reviews">
+            <ListingReviews slug={b.slug} />
           </Card>
 
           <Card title="Location">
@@ -152,19 +226,28 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
 
           <Card title="Good to know">
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>• You deal with {b.name} directly: agree on price, time and payment with them.</li>
-              <li>• Mention you found them on this site when you call or message.</li>
-              {isLaundromat ? (
-                <li>• Ask about pick-up &amp; delivery and turnaround time for your load.</li>
+              {b.bookable ? (
+                <>
+                  <li>• Book and pay here: your money is held until you confirm the job is done.</li>
+                  <li>• Their phone number is shared with you once your booking is paid.</li>
+                  <li>• Cancel for free up to 24 hours before; later cancellations get a partial refund.</li>
+                </>
               ) : (
-                <li>• Ask whether they bring their own equipment and cleaning products.</li>
+                <>
+                  <li>• You deal with {b.name} directly: agree on price, time and payment with them.</li>
+                  <li>• Mention you found them on this site when you call or message.</li>
+                </>
               )}
+              <li>• {GOOD_TO_KNOW[b.category]}</li>
             </ul>
           </Card>
         </div>
 
         {/* ---------- Sidebar ---------- */}
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+        <aside className="lg:sticky lg:top-20 lg:self-start" id="book">
+          {b.bookable ? (
+            <BookCard business={b} />
+          ) : (
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="font-medium text-slate-900">Contact {b.name}</h2>
             <p className="mt-1 text-sm text-slate-500">Reach them directly. No booking fees.</p>
@@ -191,6 +274,7 @@ async function BusinessDetails({ params }: Pick<PageProps<"/b/[slug]">, "params"
               </div>
             )}
           </div>
+          )}
           <p className="mt-3 px-1 text-xs text-slate-500">
             Own this business?{" "}
             <Link href="/login" className="text-navy-700 underline">
@@ -231,6 +315,15 @@ async function Nearby({ business }: { business: Business }) {
   );
 }
 
+function ProfileRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="font-medium text-slate-900">{value}</dd>
+    </div>
+  );
+}
+
 function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
@@ -243,9 +336,9 @@ function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: s
   );
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section id={id} className="scroll-mt-20 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="mb-3 text-lg font-medium text-navy-900">{title}</h2>
       {children}
     </section>

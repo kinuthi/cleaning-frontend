@@ -10,7 +10,12 @@ export function CategoryBadge({ category }: { category: Business["category"] }) 
   return (
     <span
       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-        category === "LAUNDROMAT" ? "bg-navy-100 text-navy-700" : "bg-sun-100 text-orange-800"
+        {
+          CLEANING: "bg-sun-100 text-orange-800",
+          LAUNDROMAT: "bg-navy-100 text-navy-700",
+          STEWARD: "bg-emerald-50 text-emerald-700",
+          REPAIR: "bg-slate-100 text-slate-700",
+        }[category]
       }`}
     >
       {CATEGORY_LABEL[category]}
@@ -48,6 +53,16 @@ export function BusinessCard({
             </Link>
             {b.verified && <CheckBadgeIcon className="shrink-0 text-navy-600" aria-label="Verified" />}
           </h3>
+          {(b.rating?.count || b.fromPrice) && (
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
+              {b.rating && b.rating.count > 0 && (
+                <span className="font-medium text-slate-800">
+                  <span className="text-sun-500">★</span> {b.rating.overall.toFixed(1)} <span className="font-normal text-slate-500">({b.rating.count})</span>
+                </span>
+              )}
+              {b.fromPrice ? <span className="text-slate-700">From <b className="text-navy-900">KSh {b.fromPrice.toLocaleString("en-KE")}</b></span> : null}
+            </p>
+          )}
           <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-600">
             <PinIcon className="mt-0.5 shrink-0" width={15} height={15} />
             <span>
@@ -74,7 +89,13 @@ export function BusinessCard({
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <ContactButtons business={b} size="sm" />
+        {b.bookable ? (
+          <Link href={`/b/${b.slug}/book`} className="rounded-lg bg-sun-400 px-3 py-2 text-sm font-semibold text-navy-950 hover:bg-sun-500">
+            Book now
+          </Link>
+        ) : (
+          <ContactButtons business={b} size="sm" />
+        )}
         <Link
           href={`/b/${b.slug}`}
           className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50 hover:text-navy-900"

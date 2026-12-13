@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { API_URL } from "./config";
-import type { Business } from "./types";
+import type { Business, Product } from "./types";
 
 /** Cached server-side fetch of a single approved listing (null if not found). */
 export async function getBusiness(slug: string): Promise<Business | null> {
@@ -41,5 +41,28 @@ export async function getLatestBusinesses(limit = 6): Promise<Business[]> {
     return (await res.json()).results;
   } catch {
     return []; // API offline during build/prerender
+  }
+}
+
+/** Cached server-side fetch of a single approved product (null if not found). */
+export async function getProduct(slug: string): Promise<Product | null> {
+  "use cache";
+  cacheLife("minutes");
+  const res = await fetch(`${API_URL}/products/${encodeURIComponent(slug)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to load product (${res.status})`);
+  return (await res.json()).product;
+}
+
+/** Cached newest products for the home page. */
+export async function getLatestProducts(limit = 4): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    const res = await fetch(`${API_URL}/products?limit=${limit}`);
+    if (!res.ok) return [];
+    return (await res.json()).results;
+  } catch {
+    return [];
   }
 }

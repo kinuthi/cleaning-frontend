@@ -8,6 +8,16 @@ import { DirectionsIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 
 /** Bar fixed to the bottom of the screen on phones so contact is always one tap away. */
 export function MobileContactBar({ business }: { business: Business }) {
+  if (business.bookable || !business.phone) {
+    return business.bookable ? (
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
+        <a href={`/b/${business.slug}/book`} className="mx-auto block max-w-md rounded-lg bg-sun-400 py-3 text-center font-semibold text-navy-950">
+          Book now{business.fromPrice ? ` · from KSh ${business.fromPrice.toLocaleString("en-KE")}` : ""}
+        </a>
+      </div>
+    ) : null;
+  }
+  const phone = business.phone;
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
       <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
@@ -21,7 +31,7 @@ export function MobileContactBar({ business }: { business: Business }) {
           <WhatsAppIcon /> WhatsApp
         </a>
         <a
-          href={telLink(business.phone)}
+          href={telLink(phone)}
           onClick={() => trackEvent(business.id, "call")}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-sun-400 py-3 font-medium text-navy-950"
         >
@@ -46,6 +56,8 @@ export function ContactButtons({
     if (trackView) trackEvent(business.id, "view");
   }, [trackView, business.id]);
 
+  if (!business.phone) return null;
+  const phone = business.phone;
   const pad = size === "sm" ? "px-3 py-2 text-sm" : "px-4 py-3 text-base";
   const btn = `inline-flex items-center justify-center gap-2 rounded-lg font-medium shadow-sm transition ${pad}`;
 
@@ -61,11 +73,11 @@ export function ContactButtons({
         <WhatsAppIcon /> WhatsApp
       </a>
       <a
-        href={telLink(business.phone)}
+        href={telLink(phone)}
         onClick={() => trackEvent(business.id, "call")}
         className={`${btn} bg-sun-400 text-navy-950 hover:bg-sun-500`}
       >
-        <PhoneIcon /> {size === "sm" ? "Call" : `Call ${prettyPhone(business.phone)}`}
+        <PhoneIcon /> {size === "sm" ? "Call" : `Call ${prettyPhone(phone)}`}
       </a>
       <a
         href={directionsLink(business)}
