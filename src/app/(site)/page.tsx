@@ -45,6 +45,26 @@ export default function Home() {
             Book trusted cleaners and laundromats nearby, rent or buy cleaning machines, order detergents, and get
             machines repaired. Pay by M-Pesa or card.
           </p>
+          <div className="mx-auto mt-7 flex max-w-xs flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+            <Link
+              href="/register?as=vendor"
+              className="inline-flex items-center justify-center rounded-full border border-sun-400 bg-sun-400 px-5 py-2.5 text-sm font-semibold text-navy-950 shadow-lg shadow-navy-950/30 transition hover:bg-sun-500 sm:text-base"
+            >
+              List your business
+            </Link>
+            <Link
+              href="/search?category=CLEANING"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy-900 shadow-lg shadow-navy-950/30 transition hover:bg-navy-50 sm:text-base"
+            >
+              <SparkleIcon width={16} height={16} className="text-sun-400" /> Find a Cleaning Company
+            </Link>
+            <Link
+              href="/search?category=LAUNDROMAT"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy-900 shadow-lg shadow-navy-950/30 transition hover:bg-navy-50 sm:text-base"
+            >
+              <PinIcon width={16} height={16} className="text-sun-400" /> Find a Laundromat
+            </Link>
+          </div>
           <div className="mt-8 lg:mt-10">
             <HeroSearch />
           </div>
